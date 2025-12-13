@@ -1,36 +1,39 @@
 fun main() {
    val playGround = SampleCodeGround()
-     val input = intArrayOf(-4, -1, 0, 3, 5)
-     
-  print(playGround.FindMaxSumSubArrayOf_K_length(input, 3))
+     val input = "ProgressIsTheWayToWin"
+     val result = playGround.MaxSubstringWithUniqueCharacters(input)
+   print("result size = ${result.first}, unique character subString = ${result.second}")
 }
 
 
 class SampleCodeGround() {
 
-   fun FindMaxSumSubArrayOf_K_length(input : IntArray, subArrayLength : Int): Int {
-      
-      if(input.size < subArrayLength) throw RuntimeException("SubArray Length can't be greater than input Array")
-
-      var maxSubArraySum = Int.MIN_VALUE
-      var currentSum = 0
+   fun MaxSubstringWithUniqueCharacters(input : String): Pair<String, Int> {
+      var result = StringBuilder()
+      var size = 0
       var pointer1 = 0
-      var pointer2 = pointer1+subArrayLength
-     for(index in pointer1 until pointer2) {
-      currentSum += input[index]
-     }
-      
-     maxSubArraySum = currentSum   // for safety in case below loop not iterates, in case subArray == input.size
+      var pointer2 = 0
+     
+      val characterAppearanceMap = mutableMapOf<Char,Boolean>()
 
-     for( index in pointer2 until input.size ) {
-      currentSum = currentSum + input[pointer2] - input[pointer1] 
-      if ( maxSubArraySum < currentSum) {
-         maxSubArraySum = currentSum
+      for(index in 0 until input.length){
+         if(characterAppearanceMap[input[index]]?:false){
+            characterAppearanceMap[input[index]] = true
+         }else {
+            val charAppearedAt = result.indexOf(input[index])
+            for(element in result.subSequence(0, charAppearedAt+1)){
+               characterAppearanceMap.remove(element)
+               pointer2++
+            }
+            result.delete(0, charAppearedAt+1)
+         }
+         result.append(input[index])
+         if(size < result.length) {
+            size = result.length
+            pointer1 = pointer2
+         }
       }
-      pointer1++
-      pointer2++
-     }
 
-      return maxSubArraySum
+      return Pair(input.substring(pointer1, pointer1+size), size)
    }
 }
